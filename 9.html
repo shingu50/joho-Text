@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>情報Ⅰ 実戦再現演習：100問ドリル（問81〜問90）</title>
+    <style>
+        :root {
+            --exam-bg: #f4f4f4;
+            --paper-white: #ffffff;
+            --main-blue: #1a365d;
+            --accent-red: #d00000;
+            --mark-color: #333;
+            --correct-green: #276749;
+            --explanation-bg: #fffaf0;
+            --wrong-red: #9b2c2c;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+            background-color: var(--exam-bg);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* ヘッダー */
+        header {
+            background-color: var(--main-blue);
+            color: white;
+            padding: 10px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: sans-serif;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        .header-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* 右上 スコア表示エリア */
+        .score-board {
+            background-color: #f6ad55;
+            color: #1a202c;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1rem;
+            display: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+
+        .btn-history {
+            background-color: #2b6cb0;
+            color: white;
+            border: 1px solid #63b3ed;
+            padding: 6px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .btn-history:hover { background-color: #2c5282; }
+
+        /* メインレイアウト */
+        .main-layout {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* 問題エリア（左側） */
+        .question-area {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            border-right: 2px solid #ccc;
+            background-color: var(--paper-white);
+            line-height: 1.8;
+        }
+
+        .q-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--main-blue);
+            margin-bottom: 20px;
+            padding-bottom: 5px;
+        }
+
+        .q-number {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--main-blue);
+        }
+
+        .q-judge-badge {
+            font-size: 1.2rem;
+            font-weight: bold;
+            font-family: sans-serif;
+        }
+
+        .q-text {
+            font-size: 1.15rem;
+            margin-bottom: 25px;
+        }
+
+        /* プログラム・コード枠 */
+        pre.code-block {
+            background-color: #2d3748;
+            color: #f7fafc;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: "Consolas", "Courier New", monospace;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+
+        .choices-list {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 20px;
+        }
+
+        .choice-item {
+            margin-bottom: 12px;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: sans-serif;
+        }
+
+        .choice-item:hover:not(.disabled) { background-color: #f0f7ff; }
+        .choice-item.selected {
+            background-color: #dbeafe;
+            border-color: var(--main-blue);
+            font-weight: bold;
+        }
+
+        .choice-item.is-correct {
+            background-color: #c6f6d5 !important;
+            border-color: var(--correct-green) !important;
+            color: #1c4532;
+            font-weight: bold;
+        }
+
+        .choice-item.is-wrong {
+            background-color: #fed7d7 !important;
+            border-color: var(--wrong-red) !important;
+            color: #742a2a;
+        }
+
+        /* 解説カード */
+        .explanation-card {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: var(--explanation-bg);
+            border-left: 5px solid var(--main-blue);
+            border-radius: 0 6px 6px 0;
+            display: none;
+        }
+
+        .exp-title {
+            font-weight: bold;
+            color: var(--main-blue);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            font-family: sans-serif;
+        }
+
+        .exp-detail {
+            font-size: 0.95rem;
+            color: #333;
+        }
+
+        .exp-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+            color: white;
+            font-family: sans-serif;
+        }
+
+        /* マークシートエリア（右側） */
+        .marksheet-sidebar {
+            width: 320px;
+            background-color: #eee;
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: inset 5px 0 10px rgba(0,0,0,0.05);
+        }
+
+        .marksheet-title {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-family: sans-serif;
+            color: #555;
+        }
+
+        .mark-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            background: white;
+            padding: 6px;
+            border-radius: 4px;
+        }
+
+        .mark-row.current-q {
+            background-color: #fff9c4;
+            border: 1px solid #fbc02d;
+        }
+
+        .row-label {
+            width: 45px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            text-align: center;
+            font-family: sans-serif;
+        }
+
+        .bubbles {
+            display: flex;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .bubble {
+            width: 24px;
+            height: 24px;
+            border: 1px solid #666;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.75rem;
+            cursor: pointer;
+            background: white;
+            user-select: none;
+            font-family: sans-serif;
+        }
+
+        .bubble.filled {
+            background-color: var(--mark-color);
+            color: white;
+        }
+
+        .row-result-mark {
+            width: 30px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        /* フッター */
+        footer {
+            height: 60px;
+            background: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px;
+            border-top: 1px solid #ccc;
+        }
+
+        .btn {
+            padding: 10px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            border: 1px solid #ccc;
+            background: white;
+            font-family: sans-serif;
+        }
+
+        .btn:hover { background: #f8f8f8; }
+        .btn-primary {
+            background-color: var(--accent-red);
+            color: white;
+            border: none;
+        }
+
+        .btn-primary:hover { background-color: #b00000; }
+        .page-info { font-family: sans-serif; color: #666; }
+
+        /* モーダル */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            font-family: sans-serif;
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 8px;
+            padding: 25px;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: var(--main-blue);
+            border-bottom: 2px solid #eee;
+            padding-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-list {
+            overflow-y: auto;
+            flex: 1;
+            margin-bottom: 20px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            font-size: 0.95rem;
+        }
+
+        .history-date { color: #666; }
+        .history-score { font-weight: bold; color: var(--main-blue); }
+
+        .modal-footer {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .btn-danger {
+            background-color: #e53e3e;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-danger:hover { background-color: #c53030; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-title">情報Ⅰ 共通テスト対策 100問ドリル（問81〜問90：デジタル化・アルゴリズム・セキュリティ・IP・ライセンス）</div>
+    <div class="header-right">
+        <button class="btn-history" onclick="openHistoryModal()">📜 得点履歴</button>
+        <div class="score-board" id="score-board">得点: -- 点 / 100点</div>
+    </div>
+</header>
+
+<div class="main-layout">
+    <div class="question-area" id="question-area">
+        <div class="q-header">
+            <span class="q-number" id="q-number">問81</span>
+            <span class="q-judge-badge" id="q-judge-badge"></span>
+        </div>
+        
+        <div class="q-text" id="q-text">問題文が読み込まれます...</div>
+
+        <ul class="choices-list" id="choices-list"></ul>
+
+        <div class="explanation-card" id="explanation-card">
+            <div class="exp-title">【解答・解説】</div>
+            <div class="exp-detail" id="exp-detail"></div>
+        </div>
+    </div>
+
+    <div class="marksheet-sidebar">
+        <div class="marksheet-title">解答用マークシート</div>
+        <div id="marksheet-container"></div>
+    </div>
+</div>
+
+<footer>
+    <button class="btn" onclick="prevPage()">◀ 前へ</button>
+    <div class="page-info" id="page-info">81 / 90</div>
+    <div>
+        <button class="btn btn-primary" id="action-btn" onclick="handleActionBtn()">答え合わせ</button>
+        <button class="btn" onclick="nextPage()">次へ ▶</button>
+    </div>
+</footer>
+
+<div class="modal-overlay" id="history-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span>学習履歴（問81〜問90）</span>
+            <span style="cursor:pointer;" onclick="closeHistoryModal()">✕</span>
+        </div>
+        <div class="history-list" id="history-list"></div>
+        <div class="modal-footer">
+            <button class="btn-danger" onclick="clearHistory()">履歴を消去</button>
+            <button class="btn" onclick="closeHistoryModal()">閉じる</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            num: "問81",
+            text: "アナログ信号をデジタルデータに変換する（A/D変換）プロセスにおいて、元の信号に含まれる最高周波数の 2 倍以上の周波数（周期の半分以下の時間間隔）で標本化（サンプリング）を行えば、原理的に元の信号を歪みなく復元できるという定理を選べ。",
+            choices: ["(0) シャノンの定理", "(1) サンプリング定理（ナイキスト＝シャノンの定理）", "(2) ムーアの法則", "(3) パレートの法則"],
+            answer: 1,
+            explanation: `
+                <span class="exp-tag" style="background:#2c5282">メディアのデジタル化</span><br>
+                <b>正解は (1) の サンプリング定理 です。</b><br>
+                例えば人間が聞き取れる最高周波数を約20,000Hz（20kHz）とした場合、CD音源ではその2倍以上の 44.1kHz でサンプリングが行われています。
+            `
+        },
+        {
+            num: "問82",
+            text: "昇順に整列済みのデータ 1,024（2の10乗）個の中から、目的のデータを「二分探索法（バイナリサーチ）」を用いて探すとき、目的のデータが見つかるか・存在しないことを確認するまでに必要な「比較回数の最大値（最悪計算量）」として正しいものを選べ。",
+            choices: ["(0) 10 回", "(1) 512 回", "(2) 1,023 回", "(3) 1,024 回"],
+            answer: 0,
+            explanation: `
+                <span class="exp-tag" style="background:#2c5282">探索アルゴリズムの計算量</span><br>
+                <b>正解は (0) の 10 回です。</b><br>
+                二分探索法は 1 回の比較ごとに探索範囲が半分（1/2）になります。<br>
+                1,024 (2^10) → 512 → 256 → 128 → 64 → 32 → 16 → 8 → 4 → 2 → 1 と 10 回比較を行えば必ず特定できます。計算量は O(log₂ N) です。
+            `
+        },
+        {
+            num: "問83",
+            text: "公開鍵暗号方式の技術を応用した「デジタル署名」に関する説明として<b>最も適切なもの</b>を選べ。",
+            choices: [
+                "(0) 送信者が「受信者の公開鍵」で暗号化し、受信者が「受信者の秘密鍵」で復号してメッセージの盗聴を防ぐ。",
+                "(1) 送信者が「送信者の秘密鍵」で作成した署名を、受信者が「送信者の公開鍵」で検証することで、送信者のなりすましや改ざんを検知する。",
+                "(2) 送信者が「送信者の公開鍵」で暗号化し、受信者が「送信者の秘密鍵」で復号する。",
+                "(3) 共通鍵を相手の秘密鍵で安全に届ける仕組みである。"
+            ],
+            answer: 1,
+            explanation: `
+                <span class="exp-tag" style="background:#2c5282">暗号とセキュリティ</span><br>
+                <b>正解は (1) です。</b><br>
+                ・<b>暗号化通信</b>：受信者の公開鍵で暗号化（秘密鍵を持つ受信者だけが復号可能）。<br>
+                ・<b>デジタル署名</b>：送信者の秘密鍵で署名作成（ペアとなる送信者の公開鍵で誰でも検証可能 ＝ 送信者本人である証明と改ざん検知）。
+            `
+        },
+        {
+            num: "問84",
+            text: "2つの入力 A と B に対し、A と B の値が互いに異なる場合（一方が 1 で他方が 0）にのみ出力が 1 となり、同じ値（両方 0 または両方 1）の場合には出力が 0 となる論理演算（論理回路）を選べ。",
+            choices: ["(0) 論理積 (AND)", "(1) 論理和 (OR)", "(2) 排他的論理和 (XOR)", "(3) 否定論理積 (NAND)"],
+            answer: 2,
+            explanation: `
+                <span class="exp-tag" style="background:#2c5282">論理回路</span><br>
+                <b>正解は (2) の 排他的論理和 (XOR: Exclusive OR) です。</b><br>
+                ・A=0, B=0 → 0<br>
+                ・A=1, B=0 → 1<br>
+                ・A=0, B=1 → 1<br>
+                ・A=1, B=1 → 0<br>
+                加算器（半加算器）の「一の位の計算」などに利用されます。
+            `
+        },
+        {
+            num: "問85",
+            text: "情報セキュリティの3要素（CIA）である「機密性」「完全性」「可用性」のうち、データが破壊・改ざんされたり消去されたりせず、正確かつ最新の状態に保たれていることを表す要素を選べ。",
+            choices: ["(0) 機密性 (Confidentiality)", "(1) 完全性 (Integrity)", "(2) 可用性 (Availability)", "(3) 真正性 (Authenticity)"],
+            answer: 1,
+            explanation: `
+                <span class="exp-tag" style="background:#2c5282">情報セキュリティ基本概念</span><br>
+                <b>正解は (1) の 完全性 (Integrity) です。</b><br>
+                ・<b>機密性</b>：許可された人だけが情報にアクセスできる。<br>
+                ・<b>完全性</b>：情報が改ざんや破壊を受けず正確である。<br>
+                ・<b>可用性</b>：必要な時にいつでも利用可能である。
+            `
+        },
+        {
+            num: "問86",
+            text: `次のプログラムを実行したとき、画面に出力される <code>count</code> の値として正しいものを選べ。
+<pre class="code-block">matrix = [
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9]
+]
+count = 0
+for row in matrix:
+    for val in row:
+        if val % 2 == 0:
+            count = count + 1
+print(count)</pre>`,
+            choices: ["(0) 3", "(1) 4", "(2) 5", "(3) 9"],
+            answer: 1,
+            explanation: `
+                <span class="exp-tag" style="background:#2c5282">プログラミング（2次元配列・条件分岐）</span><br>
+                <b>正解は (1) の 4 です。</b><br>
+                多重ループで 2次元配列 <code>matrix</code> の各要素（1〜9）を取り出し、<code>val % 2 == 0</code>（2で割り切れる偶数）かを判定しています。<br>
+                偶数は <b>2, 4, 6, 8 の 4 個</b> であるため、<code>count</code> は 4 となります。
+            `
+        },
+        {
+            num: "問87",
+            text: "データの可視化において、全体に対する各項目の割合（構成比）を表すのに適しており、さらに時系列での変化やグループ間の構成比の違いを比較・表示する際に最適とされるグラフ形式を選べ。",
+            choices: ["(0) 散布図", "(1) 帯グラフ（100%積み上げ棒グラフ）", "(2) ヒストグラム", "(3) 箱ひげ図"],
+            answer: 1,
+            explanation: `
+                <span class="exp-tag" style="background:#2c5282">データの可視化</span><br>
+                <b>正解は (1) の 帯グラフ です。</b><br>
+                円グラフも全体の割合を表しますが、複数列を並べて時系列やグループ間の割合変化を比較するには<b>帯グラフ（100%積み上げ棒グラフ）</b>が最も適しています。
+            `
+        },
+        {
+            num: "問88",
+            text: "ある端末の IP アドレスが「192.168.1.50」、サブネットマスクが「255.255.255.0」であるとき、この端末が所属している「ネットワークアドレス」として正しいものを選べ。",
+            choices: ["(0) 192.168.1.0", "(1) 192.168.1.50", "(2) 192.168.1.255", "(3) 255.255.255.0"],
+            answer: 0,
+            explanation: `
+                <span class="exp-tag" style="background:#2c5282">ネットワーク・IPアドレス</span><br>
+                <b>正解は (0) の 192.168.1.0 です。</b><br>
+                サブネットマスク 255.255.255.0（/24）は、先頭24ビット（192.168.1）がネットワーク部であり、ホスト部（末尾8ビット）をすべて 0 にしたアドレス <b>192.168.1.0</b> がネットワークアドレスになります。<br>
+                （※ 末尾をすべて 1 にした 192.168.1.255 はブロードキャストアドレスです。）
+            `
+        },
+        {
+            num: "問89",
+            text: "オープンソースソフトウェア（OSS）に関する記述として<b>最も適切なもの</b>を選べ。",
+            choices: [
+                "(0) ソースコードは公開されているが、どのような場合であっても改変や再配布は法律で禁止されている。",
+                "(1) ソースコードが公開されており、利用・改変・再配布が自由に行えるが、ライセンス条件を遵守する必要がある。",
+                "(2) 個人での利用のみ許可されており、商業目的（ビジネス）での利用は禁止されている。",
+                "(3) 著作権が完全に消滅・放棄されたソフトウェアのことである。"
+            ],
+            answer: 1,
+            explanation: `
+                <span class="exp-tag" style="background:#2c5282">情報社会・ソフトウェア</span><br>
+                <b>正解は (1) です。</b><br>
+                OSS は著作権が維持された上でソースコードが公開されており、著作権表示の保持や同一ライセンスの継承といった<b>ライセンス条件（GPLやMITなど）に従うことで、改変や商用利用・再配布が可能</b>です。
+            `
+        },
+        {
+            num: "問90",
+            text: "サイコロを振って「1の目」が出る確率をシミュレーションする際、サイコロを振る回数（試行回数）を大きく増やせば増やすほど、相対頻度が理論値である 1/6（約16.7%）に近づいていくという統計学・確率論の法則を選べ。",
+            choices: ["(0) 指数法則", "(1) 大数の法則", "(2) ジップの法則", "(3) ド・モルガンの法則"],
+            answer: 1,
+            explanation: `
+                <span class="exp-tag" style="background:#2c5282">モデル化とシミュレーション</span><br>
+                <b>正解は (1) の 大数の法則 です。</b><br>
+                試行回数を増やしていくと、観測されるデータの平均（確率）が極限において理論的な期待値に収束していく性質を<b>大数の法則</b>と呼びます。
+            `
+        }
+    ];
+
+    let currentPage = 0;
+    let answers = new Array(questions.length).fill(null);
+    let isSubmitted = false;
+
+    function init() {
+        renderMarksheet();
+        showPage();
+    }
+
+    function renderMarksheet() {
+        const container = document.getElementById('marksheet-container');
+        container.innerHTML = '';
+        questions.forEach((q, index) => {
+            const row = document.createElement('div');
+            row.className = `mark-row ${index === currentPage ? 'current-q' : ''}`;
+            row.id = `mark-row-${index}`;
+            
+            const label = document.createElement('div');
+            label.className = 'row-label';
+            label.textContent = q.num;
+            
+            const bubbles = document.createElement('div');
+            bubbles.className = 'bubbles';
+            
+            for (let i = 0; i <= 3; i++) {
+                const b = document.createElement('div');
+                b.className = `bubble ${answers[index] === i ? 'filled' : ''}`;
+                b.textContent = i;
+                if (!isSubmitted) {
+                    b.onclick = () => mark(index, i);
+                }
+                bubbles.appendChild(b);
+            }
+            
+            const resultMark = document.createElement('div');
+            resultMark.className = 'row-result-mark';
+            if (isSubmitted) {
+                if (answers[index] === q.answer) {
+                    resultMark.textContent = '⭕';
+                    resultMark.style.color = 'var(--correct-green)';
+                } else {
+                    resultMark.textContent = '❌';
+                    resultMark.style.color = 'var(--wrong-red)';
+                }
+            }
+            
+            row.appendChild(label);
+            row.appendChild(bubbles);
+            row.appendChild(resultMark);
+            container.appendChild(row);
+        });
+    }
+
+    function mark(qIndex, choiceIndex) {
+        if (isSubmitted) return;
+        
+        if (answers[qIndex] === choiceIndex) {
+            answers[qIndex] = null; 
+        } else {
+            answers[qIndex] = choiceIndex;
+        }
+        renderMarksheet();
+        if (qIndex === currentPage) {
+            updateChoiceHighlight();
+        }
+    }
+
+    function showPage() {
+        const q = questions[currentPage];
+        document.getElementById('q-number').textContent = q.num;
+        document.getElementById('q-text').innerHTML = q.text;
+        document.getElementById('page-info').textContent = `${currentPage + 81} / 90`;
+        
+        const judgeBadge = document.getElementById('q-judge-badge');
+        const expCard = document.getElementById('explanation-card');
+
+        if (isSubmitted) {
+            if (answers[currentPage] === q.answer) {
+                judgeBadge.textContent = "⭕ 正解";
+                judgeBadge.style.color = "var(--correct-green)";
+            } else {
+                judgeBadge.textContent = "❌ 不正解";
+                judgeBadge.style.color = "var(--wrong-red)";
+            }
+            document.getElementById('exp-detail').innerHTML = q.explanation;
+            expCard.style.display = 'block';
+        } else {
+            judgeBadge.textContent = "";
+            expCard.style.display = 'none';
+        }
+        
+        const list = document.getElementById('choices-list');
+        list.innerHTML = '';
+        q.choices.forEach((text, i) => {
+            const li = document.createElement('li');
+            li.className = 'choice-item';
+            
+            if (isSubmitted) {
+                li.classList.add('disabled');
+                if (i === q.answer) {
+                    li.classList.add('is-correct');
+                }
+                if (answers[currentPage] === i && i !== q.answer) {
+                    li.classList.add('is-wrong');
+                }
+            } else {
+                if (answers[currentPage] === i) {
+                    li.classList.add('selected');
+                }
+                li.onclick = () => mark(currentPage, i);
+            }
+            
+            li.textContent = text;
+            list.appendChild(li);
+        });
+
+        document.querySelectorAll('.mark-row').forEach(r => r.classList.remove('current-q'));
+        const currentRow = document.getElementById(`mark-row-${currentPage}`);
+        if(currentRow) currentRow.classList.add('current-q');
+    }
+
+    function updateChoiceHighlight() {
+        if (isSubmitted) return;
+        const items = document.querySelectorAll('.choice-item');
+        items.forEach((item, i) => {
+            if (answers[currentPage] === i) {
+                item.classList.add('selected');
+            } else {
+                item.classList.remove('selected');
+            }
+        });
+    }
+
+    function handleActionBtn() {
+        if (!isSubmitted) {
+            isSubmitted = true;
+            let correctCount = 0;
+            questions.forEach((q, i) => {
+                if (answers[i] === q.answer) {
+                    correctCount++;
+                }
+            });
+
+            const score = correctCount * 10;
+            const scoreBoard = document.getElementById('score-board');
+            scoreBoard.textContent = `得点: ${score} 点 / 100点 (${correctCount}/${questions.length}問正解)`;
+            scoreBoard.style.display = 'block';
+
+            saveHistory(score, correctCount, questions.length);
+
+            const actionBtn = document.getElementById('action-btn');
+            actionBtn.textContent = "最初から解き直す";
+            actionBtn.style.backgroundColor = "#4a5568";
+
+            currentPage = 0;
+            renderMarksheet();
+            showPage();
+        } else {
+            if (confirm("マークをクリアして最初からやり直しますか？")) {
+                isSubmitted = false;
+                answers.fill(null);
+                document.getElementById('score-board').style.display = 'none';
+                
+                const actionBtn = document.getElementById('action-btn');
+                actionBtn.textContent = "答え合わせ";
+                actionBtn.style.backgroundColor = "var(--accent-red)";
+
+                currentPage = 0;
+                renderMarksheet();
+                showPage();
+            }
+        }
+    }
+
+    function saveHistory(score, correct, total) {
+        const history = JSON.parse(localStorage.getItem('info1_exam_history_p9') || '[]');
+        const now = new Date();
+        const timeString = `${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()} ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+        
+        history.unshift({
+            date: timeString,
+            score: score,
+            detail: `${correct} / ${total} 問正解`
+        });
+
+        localStorage.setItem('info1_exam_history_p9', JSON.stringify(history));
+    }
+
+    function openHistoryModal() {
+        const modal = document.getElementById('history-modal');
+        const list = document.getElementById('history-list');
+        const history = JSON.parse(localStorage.getItem('info1_exam_history_p9') || '[]');
+
+        list.innerHTML = '';
+        if (history.length === 0) {
+            list.innerHTML = '<div style="text-align:center; color:#888; padding:20px;">まだ履歴がありません。「答え合わせ」を行うと記録されます。</div>';
+        } else {
+            history.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'history-item';
+                row.innerHTML = `
+                    <span class="history-date">${item.date}</span>
+                    <span class="history-score">${item.score}点 <small style="color:#666">(${item.detail})</small></span>
+                `;
+                list.appendChild(row);
+            });
+        }
+        modal.style.display = 'flex';
+    }
+
+    function closeHistoryModal() {
+        document.getElementById('history-modal').style.display = 'none';
+    }
+
+    function clearHistory() {
+        if (confirm("問81〜90の履歴を消去しますか？")) {
+            localStorage.removeItem('info1_exam_history_p9');
+            openHistoryModal();
+        }
+    }
+
+    function nextPage() {
+        if (currentPage < questions.length - 1) {
+            currentPage++;
+            showPage();
+        }
+    }
+
+    function prevPage() {
+        if (currentPage > 0) {
+            currentPage--;
+            showPage();
+        }
+    }
+
+    window.onload = init;
+</script>
+
+</body>
+</html>
